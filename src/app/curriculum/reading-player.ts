@@ -146,13 +146,7 @@ import type { ReadingContent } from './practice-steps';
           </p>
         }
         @case ('oral-prompt') {
-          <p>
-            <app-bilingual-text
-              mode="reveal"
-              [eu]="reading.instructions.eu"
-              [fr]="reading.instructions.fr"
-            />
-          </p>
+          <p lang="fr">{{ reading.instructions.fr }}</p>
           <p>
             <app-bilingual-text
               mode="reveal"

@@ -193,6 +193,9 @@ test('links and oral prompts are optional full-page steps and the final review i
   await expect(page.locator('app-activity-feedback')).toHaveAttribute('data-result', 'correct');
   await page.clock.fastForward(600);
   await expect(page.getByRole('heading', { name: /Dialogue à deux/ })).toBeVisible();
+  await expect(page.locator('app-reading-player p[lang="fr"]')).toHaveText(
+    'Présentez-vous à un·e partenaire et demandez-lui d’où il ou elle vient.',
+  );
   await expect(page.getByRole('button', { name: /Vérifier/ })).toHaveCount(0);
   await page.getByRole('button', { name: /Suivant/ }).click();
   await expect(page.getByRole('heading', { name: /Bravo/ })).toBeFocused();
@@ -210,7 +213,7 @@ test('links and oral prompts are optional full-page steps and the final review i
   await expect(page.locator('.question-review')).toContainText('Pantxoa');
   await page.getByRole('button', { name: /Précédent/ }).click();
   await expect(page.locator('.question-review')).toBeFocused();
-  await expect(page.locator('.question-review')).toContainText('Bilbon');
+  await expect(page.locator('.question-review')).toContainText('Bilbao');
   await expect(attemptSummary(page)).toContainText('Tentatives synchronisées : 5');
 });
 

@@ -44,6 +44,12 @@ test('French gap-fill prompts are visible immediately and on the next item', asy
   await expect(page.getByRole('textbox')).toHaveAccessibleDescription('Bonjour, je suis Jon.', {
     timeout: 1_000,
   });
+  const prompt = page.locator('app-activity-player .prompt');
+  expect((await translation.boundingBox())!.y).toBeLessThan((await prompt.boundingBox())!.y);
+  await expect(page.locator('app-activity-player .instructions')).toHaveText(
+    'Écrivez le mot ou le suffixe manquant.',
+  );
+  await expect(page.locator('app-activity-player .instructions')).toHaveAttribute('lang', 'fr');
   expect(await storedAttempts(uid)).toHaveLength(0);
   await answerCurrentText(page, 'naiz');
   await expect(translation).toHaveText('Je suis de Bayonne.');
@@ -52,7 +58,7 @@ test('French gap-fill prompts are visible immediately and on the next item', asy
   await expect(page.getByRole('textbox')).toBeFocused();
 });
 
-test('a French-only multiple-choice prompt does not reveal the Basque answer', async ({ page }) => {
+test('French prompts do not reveal Basque answers, including in review', async ({ page }) => {
   const db = new Firestore({ projectId: 'demo-ikasbide' });
   const bookId = `choice-prompt-${randomUUID()}`;
   const title = { eu: 'Proba', fr: 'Démonstration' };
@@ -70,7 +76,7 @@ test('a French-only multiple-choice prompt does not reveal the Basque answer', a
   const defaultItem: MultipleChoiceItem = {
     id: 'default',
     objectiveIds: [],
-    prompt: { eu: 'Zein zenbaki da?', fr: 'Quel nombre ?' },
+    prompt: { eu: 'Bat da erantzuna.', fr: 'Quel nombre vient après zéro ?' },
     choices: [
       { id: 'one', lang: 'eu', text: 'bat' },
       { id: 'two', lang: 'eu', text: 'bi' },
@@ -100,6 +106,38 @@ test('a French-only multiple-choice prompt does not reveal the Basque answer', a
             instructions: { eu: 'Aukeratu erantzuna.', fr: 'Choisissez la réponse.' },
             items: [frenchOnlyItem, defaultItem],
           },
+          {
+            type: 'activity',
+            kind: 'word-order',
+            id: 'order',
+            title,
+            instructions: { eu: 'Aukeratu hitzak.', fr: 'Formez la phrase.' },
+            items: [
+              {
+                id: 'sentence',
+                objectiveIds: [],
+                prompt: { eu: 'Ane etorri da.', fr: 'Dites qu’Ane est venue.' },
+                words: ['etorri', 'Ane', 'da'],
+                acceptedAnswers: ['Ane etorri da.'],
+              },
+            ],
+          },
+          {
+            type: 'activity',
+            kind: 'translation',
+            id: 'translation',
+            title,
+            instructions: { eu: 'Itzuli.', fr: 'Traduisez en français.' },
+            items: [
+              {
+                id: 'translate',
+                objectiveIds: [],
+                direction: 'eu-fr',
+                source: 'Etxea handia da.',
+                acceptedAnswers: ['La maison est grande.'],
+              },
+            ],
+          },
         ],
       },
     ],
@@ -118,7 +156,9 @@ test('a French-only multiple-choice prompt does not reveal the Basque answer', a
     await expect(player.getByText('Autoa berdea da.', { exact: true })).toHaveCount(0, {
       timeout: 1_000,
     });
-    const frenchPrompt = player.locator('p[lang="fr"]');
+    await expect(player.locator('.instructions')).toHaveText('Choisissez la réponse.');
+    await expect(player.locator('.instructions')).toHaveAttribute('lang', 'fr');
+    const frenchPrompt = player.locator('#choice-prompt');
     await expect(frenchPrompt).toHaveText('La voiture est verte.');
     await expect(frenchPrompt).toBeVisible();
     const choices = player.getByRole('group', { name: 'Erantzun-aukerak / Choix de réponse' });
@@ -128,12 +168,40 @@ test('a French-only multiple-choice prompt does not reveal the Basque answer', a
     await expect(player.getByText('Autoa berdea da.', { exact: true })).toHaveCount(0);
 
     await page.clock.fastForward(600);
-    const defaultPrompt = player
-      .locator('app-bilingual-text')
-      .filter({ hasText: 'Zein zenbaki da?' });
-    await expect(defaultPrompt).toHaveAttribute('data-mode', 'reveal');
-    await expect(defaultPrompt.locator('[lang="eu"]')).toHaveText('Zein zenbaki da?');
-    await expect(choices).not.toHaveAttribute('aria-describedby');
+    await expect(frenchPrompt).toHaveText('Quel nombre vient après zéro ?');
+    await expect(choices).toHaveAccessibleDescription('Quel nombre vient après zéro ?');
+    await expect(player.getByText('Bat da erantzuna.', { exact: true })).toHaveCount(0);
+    await player.getByRole('button', { name: 'bat', exact: true }).click();
+    await expect(player.locator('app-activity-feedback')).toHaveAttribute('data-result', 'correct');
+    await page.clock.fastForward(600);
+
+    await expect(player.locator('p[lang="fr"]')).toHaveText([
+      'Formez la phrase.',
+      'Dites qu’Ane est venue.',
+    ]);
+    await expect(player.getByText('Ane etorri da.', { exact: true })).toHaveCount(0);
+    for (const word of ['Ane', 'etorri', 'da']) {
+      await player.locator('.word-bank').getByRole('button', { name: word, exact: true }).click();
+    }
+    await player.getByRole('button', { name: /Vérifier/ }).click();
+    await expect(player.locator('app-activity-feedback')).toHaveAttribute('data-result', 'correct');
+    await page.getByRole('button', { name: /Continuer/ }).click();
+
+    await expect(player.locator('.instructions')).toHaveText('Traduisez en français.');
+    await expect(player.locator('.source')).toHaveText('Etxea handia da.');
+    await expect(player.locator('.source')).toHaveAttribute('lang', 'eu');
+    await expect(player.getByText('La maison est grande.', { exact: true })).toHaveCount(0);
+
+    const review = page.locator('.question-review');
+    await page.getByRole('button', { name: /Précédent/ }).click();
+    await expect(review).toContainText('Dites qu’Ane est venue.');
+    await expect(review).not.toContainText('Ane etorri da.');
+    await page.getByRole('button', { name: /Précédent/ }).click();
+    await expect(review).toContainText('Quel nombre vient après zéro ?');
+    await expect(review).not.toContainText('Bat da erantzuna.');
+    await page.getByRole('button', { name: /Précédent/ }).click();
+    await expect(review).toContainText('La voiture est verte.');
+    await expect(review).not.toContainText('Autoa berdea da.');
   } finally {
     await Promise.all([
       db.doc(`books/${bookId}/chapters/chapter`).delete(),

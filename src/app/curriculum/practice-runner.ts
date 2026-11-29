@@ -184,13 +184,7 @@ import { AuthService } from '../auth.service';
                   [fr]="step.question.title.fr"
                 />
               </h2>
-              <p>
-                <app-bilingual-text
-                  mode="reveal"
-                  [eu]="step.question.instructions.eu"
-                  [fr]="step.question.instructions.fr"
-                />
-              </p>
+              <p lang="fr">{{ step.question.instructions.fr }}</p>
               @if (step.question.kind === 'translation') {
                 <p [attr.lang]="step.question.item.direction === 'eu-fr' ? 'eu' : 'fr'">
                   {{ step.question.item.source }}
@@ -209,14 +203,11 @@ import { AuthService } from '../auth.service';
                   [eu]="step.question.item.word.eu"
                   [fr]="step.question.item.word.fr"
                 />
+              } @else if (step.question.kind === 'gap-fill') {
+                <p lang="fr">{{ step.question.item.prompt.fr }}</p>
+                <p lang="eu">{{ step.question.item.prompt.eu }}</p>
               } @else {
-                <p>
-                  <app-bilingual-text
-                    mode="stacked"
-                    [eu]="step.question.item.prompt.eu"
-                    [fr]="step.question.item.prompt.fr"
-                  />
-                </p>
+                <p lang="fr">{{ step.question.item.prompt.fr }}</p>
               }
               @if (step.question.item.hint?.length) {
                 <app-exercise-hint

@@ -45,10 +45,6 @@ form {
   font-weight: 700;
 }
 
-.prompt-translation {
-  color: var(--app-text-muted);
-}
-
 .choices {
   display: grid;
   width: 100%;
