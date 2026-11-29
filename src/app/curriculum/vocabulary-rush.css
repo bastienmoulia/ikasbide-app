@@ -30,13 +30,13 @@
 }
 
 .game-stats strong {
-  color: var(--app-ink);
+  color: var(--mat-sys-on-surface);
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
 
 .timer.urgent strong {
-  color: var(--app-danger, #b3261e);
+  color: var(--app-feedback-incorrect);
 }
 
 .game-message {
@@ -78,7 +78,7 @@
   border: 1px solid var(--app-border-subtle);
   border-radius: 0.75rem;
   background: var(--app-surface-raised, var(--app-surface));
-  color: var(--app-ink);
+  color: var(--mat-sys-on-surface);
   cursor: pointer;
   font: inherit;
   overflow-wrap: anywhere;
@@ -94,8 +94,8 @@
 }
 
 .word-option.wrong {
-  border-color: var(--app-danger, #b3261e);
-  background: color-mix(in srgb, var(--app-danger, #b3261e) 12%, var(--app-surface));
+  border-color: var(--app-feedback-incorrect);
+  background: color-mix(in srgb, var(--app-feedback-incorrect) 12%, var(--app-surface));
 }
 
 .word-option:disabled {

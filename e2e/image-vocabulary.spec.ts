@@ -42,6 +42,8 @@ test('illustrated QCM shows six Basque choices in the responsive grid and correc
   await openImages(page);
   const image = page.locator('.vocabulary-image');
   await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute('alt', 'chien');
+  await expect(image).toHaveAttribute('lang', 'fr');
   await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
   const choices = page.locator('.image-choices button');
   await expect(choices).toHaveCount(6);
@@ -59,8 +61,11 @@ test('illustrated QCM shows six Basque choices in the responsive grid and correc
   await expect(page.locator('.correction')).toContainText('chien');
   await expect(page.getByRole('button', { name: /Réessayer/ })).toHaveCount(0);
   await page.getByRole('button', { name: /Continuer/ }).click();
+  await expect(image).toHaveAttribute('alt', 'chat');
   await page.getByRole('button', { name: 'katu', exact: true }).click();
   await page.getByRole('button', { name: /Continuer/ }).click();
+  await expect(image).toHaveAttribute('alt', 'chien');
+  await expect(image).toHaveAttribute('lang', 'fr');
   await page.getByRole('textbox').fill('txakur.');
   await page.getByRole('button', { name: /Vérifier/ }).click();
   await expect(page.locator('app-activity-feedback')).toHaveAttribute('data-result', 'incorrect');
