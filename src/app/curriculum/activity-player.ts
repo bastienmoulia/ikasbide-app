@@ -222,13 +222,7 @@ export class ExerciseHint {
           [fr]="currentQuestion.title.fr"
         />
       </h2>
-      <p class="instructions">
-        <app-bilingual-text
-          mode="reveal"
-          [eu]="currentQuestion.instructions.eu"
-          [fr]="currentQuestion.instructions.fr"
-        />
-      </p>
+      <p class="instructions" lang="fr">{{ currentQuestion.instructions.fr }}</p>
       @switch (currentQuestion.kind) {
         @case ('image-choice') {
           @if (imageUrl(); as url) {
@@ -289,6 +283,9 @@ export class ExerciseHint {
         }
         @case ('gap-fill') {
           @let blank = currentQuestion.item.prompt.eu.indexOf('___');
+          <p id="gap-prompt-translation" class="prompt-translation" lang="fr">
+            {{ currentQuestion.item.prompt.fr }}
+          </p>
           @if (currentQuestion.item.hint?.length) {
             <app-exercise-hint
               [lines]="currentQuestion.item.hint!"
@@ -329,9 +326,6 @@ export class ExerciseHint {
               }
               <span lang="eu">{{ currentQuestion.item.prompt.eu.slice(blank + 3) }}</span>
             </p>
-            <p id="gap-prompt-translation" class="prompt-translation" lang="fr">
-              {{ currentQuestion.item.prompt.fr }}
-            </p>
             @if (!feedback()) {
               <button type="submit" [disabled]="!canSubmit()">
                 <app-icon name="check" />
@@ -341,15 +335,7 @@ export class ExerciseHint {
           </form>
         }
         @case ('multiple-choice') {
-          @if (currentQuestion.item.promptLanguage === 'fr') {
-            <p id="choice-prompt" lang="fr">{{ currentQuestion.item.prompt.fr }}</p>
-          } @else {
-            <app-bilingual-text
-              mode="reveal"
-              [eu]="currentQuestion.item.prompt.eu"
-              [fr]="currentQuestion.item.prompt.fr"
-            />
-          }
+          <p id="choice-prompt" lang="fr">{{ currentQuestion.item.prompt.fr }}</p>
           @if (currentQuestion.item.hint?.length) {
             <app-exercise-hint
               [lines]="currentQuestion.item.hint!"
@@ -360,9 +346,7 @@ export class ExerciseHint {
           <fieldset
             class="choices"
             aria-label="Erantzun-aukerak / Choix de réponse"
-            [attr.aria-describedby]="
-              currentQuestion.item.promptLanguage === 'fr' ? 'choice-prompt' : null
-            "
+            aria-describedby="choice-prompt"
           >
             @for (choice of choices(); track choice.id) {
               <button
@@ -379,11 +363,7 @@ export class ExerciseHint {
         }
         @case ('word-order') {
           @let words = wordLabels();
-          <app-bilingual-text
-            mode="reveal"
-            [eu]="currentQuestion.item.prompt.eu"
-            [fr]="currentQuestion.item.prompt.fr"
-          />
+          <p lang="fr">{{ currentQuestion.item.prompt.fr }}</p>
           @if (currentQuestion.item.hint?.length) {
             <app-exercise-hint
               [lines]="currentQuestion.item.hint!"

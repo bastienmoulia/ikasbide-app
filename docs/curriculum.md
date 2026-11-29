@@ -49,7 +49,8 @@ Pour `chapters/<chapterId>.json`, la référence est
 
 Chaque texte du curriculum, sauf le titre éventuellement unilingue du livre, est bilingue :
 `{ "eu": "…", "fr": "…" }`, les deux valeurs non vides. Par défaut, le basque est affiché
-en premier et le français est accessible en dessous.
+en premier et le français est accessible en dessous, sauf pour les consignes et les
+énoncés des activités décrits ci-après.
 
 ## Types de contenus
 
@@ -73,11 +74,17 @@ un `id` et des `objectiveIds` qui référencent des objectifs du même chapitre.
 
 ### Énoncés des activités
 
-Pour les phrases à trous, `prompt.fr` est toujours visible sous la phrase basque à compléter.
-Dans un QCM, l'énoncé basque est affiché par défaut avec sa traduction accessible à la demande.
-Si l'énoncé basque révèle la réponse, l'item peut définir `promptLanguage: "fr"` : seul
-`prompt.fr` est alors affiché, avant et après correction. Les deux langues de `prompt`
-restent obligatoires. Ce champ est réservé aux QCM et sa seule valeur admise est `"fr"`.
+Les consignes et les énoncés des QCM et des remises en ordre sont affichés en français,
+y compris en relecture. Pour les phrases à trous, `prompt.fr` précède la phrase basque
+à compléter. Les textes à traduire restent dans leur langue source et les mots basques
+nécessaires aux activités restent affichés.
+
+Les énoncés français doivent être rédigés sans révéler la réponse attendue. Les deux
+langues de `prompt` restent obligatoires pour une éventuelle option d'affichage en basque.
+Le champ facultatif `promptLanguage: "fr"`, réservé aux QCM, reste conservé pour signaler
+qu'un énoncé basque révélerait la réponse ; sa seule valeur admise est `"fr"`. Avant
+d'afficher à nouveau les énoncés en basque, il faudra aussi vérifier les autres types
+d'items, notamment les remises en ordre.
 
 ### Note en Markdown
 
