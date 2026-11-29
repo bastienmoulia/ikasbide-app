@@ -135,7 +135,12 @@ export interface WordOrderItem extends ItemBase {
 
 /** Every Basque expression must be linked to its French equivalent. */
 export interface MatchingItem extends ItemBase {
-  pairs: BilingualText[];
+  pairs: MatchingPair[];
+}
+
+export interface MatchingPair extends BilingualText {
+  /** Exact grammatical ending of eu not expressed in fr; displayed in bold. */
+  euSuffix?: string;
 }
 
 export interface GapFillActivity extends ActivityBase {

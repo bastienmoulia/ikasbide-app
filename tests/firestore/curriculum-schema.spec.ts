@@ -87,6 +87,67 @@ for (const { name, kind, value, valid } of [
   });
 }
 
+for (const { name, pair, schemaValid, valid } of [
+  {
+    name: 'an explicit article suffix',
+    pair: { eu: 'liburua', fr: 'livre', euSuffix: 'a' },
+    schemaValid: true,
+    valid: true,
+  },
+  {
+    name: 'a multi-letter suffix',
+    pair: { eu: 'liburuak', fr: 'livres', euSuffix: 'ak' },
+    schemaValid: true,
+    valid: true,
+  },
+  {
+    name: 'a lexical a without annotation',
+    pair: { eu: 'ama', fr: 'mère' },
+    schemaValid: true,
+    valid: true,
+  },
+  {
+    name: 'an empty suffix',
+    pair: { eu: 'liburua', fr: 'livre', euSuffix: '' },
+    schemaValid: false,
+    valid: false,
+  },
+  {
+    name: 'a non-string suffix',
+    pair: { eu: 'liburua', fr: 'livre', euSuffix: 1 },
+    schemaValid: false,
+    valid: false,
+  },
+  {
+    name: 'a suffix absent from the ending',
+    pair: { eu: 'liburua', fr: 'livre', euSuffix: 'ak' },
+    schemaValid: true,
+    valid: false,
+  },
+  {
+    name: 'a suffix consuming the entire word',
+    pair: { eu: 'liburua', fr: 'livre', euSuffix: 'liburua' },
+    schemaValid: true,
+    valid: false,
+  },
+]) {
+  test(`matching validation handles ${name}`, async () => {
+    const schemas = await sourceSchemas();
+    const { book, chapters } = await sampleSource();
+    chapters['chapter-2'].sequences[1].contents[1].items[0].pairs[0] = pair;
+
+    expect(schemas.chapter(chapters['chapter-2']), JSON.stringify(schemas.chapter.errors)).toBe(
+      schemaValid,
+    );
+    const result = validateCurriculum(book, new Map(Object.entries(chapters)));
+    expect(result.valid, result.valid ? '' : result.errors.join('\n')).toBe(valid);
+    if (!result.valid) {
+      expect(result.errors).toHaveLength(1);
+      expect(result.errors[0]).toContain('.pairs[0].euSuffix:');
+    }
+  });
+}
+
 const structuralErrors: [string, (book: any, chapters: Record<string, any>) => void, boolean][] = [
   [
     'a missing French translation',

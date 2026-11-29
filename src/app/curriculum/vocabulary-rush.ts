@@ -18,7 +18,8 @@ import { normalizeVocabularyAnswer } from './answer-normalization.mjs';
 import { chapterColor } from './chapter-color';
 import { chapterNotPublishedMessage, loadErrorMessage, loadingMessage } from './content-labels';
 import { CurriculumService } from './curriculum.service';
-import type { BilingualText as WordPair, Chapter } from './curriculum.model';
+import type { BilingualText as WordPair, Chapter, MatchingPair } from './curriculum.model';
+import { MatchingWord } from './matching-word';
 import { VocabularyRushProgressService } from './vocabulary-rush-progress.service';
 
 const boardSize = 6;
@@ -26,10 +27,8 @@ const roundSeconds = 60;
 const feedbackMilliseconds = 700;
 const boardSlots = Array.from({ length: boardSize }, (_, index) => index);
 
-interface Pair {
+interface Pair extends MatchingPair {
   id: string;
-  eu: string;
-  fr: string;
 }
 
 interface PlacedPair {
@@ -40,7 +39,7 @@ interface PlacedPair {
 
 @Component({
   selector: 'app-vocabulary-rush',
-  imports: [BilingualText, Icon, MatProgressBarModule, RouterLink],
+  imports: [BilingualText, Icon, MatProgressBarModule, RouterLink, MatchingWord],
   styleUrls: ['./curriculum.css', './vocabulary-rush.css'],
   host: { '[style.--chapter-accent]': 'accent()' },
   template: `
@@ -210,7 +209,7 @@ interface PlacedPair {
                       [disabled]="phase() !== 'running' || resolving()"
                       (click)="select('eu', placed)"
                     >
-                      <span lang="eu">{{ placed.pair.eu }}</span>
+                      <app-matching-word [word]="placed.pair" />
                     </button>
                   }
                 </div>
@@ -490,7 +489,7 @@ function matchingPairs(chapter: Chapter): Pair[] {
           normalizeVocabularyAnswer(words.eu),
           normalizeVocabularyAnswer(words.fr),
         ]);
-        if (!found.has(id)) found.set(id, { id, eu: words.eu, fr: words.fr });
+        if (!found.has(id)) found.set(id, { ...words, id });
       }
     }
   }

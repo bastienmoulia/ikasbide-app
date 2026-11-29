@@ -60,6 +60,19 @@
         }
       }
     },
+    "matchingPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eu", "fr"],
+      "properties": {
+        "eu": { "$ref": "#/$defs/text" },
+        "fr": { "$ref": "#/$defs/text" },
+        "euSuffix": {
+          "$ref": "#/$defs/text",
+          "description": "Exact grammatical ending of eu not expressed in fr, shorter than eu; displayed in bold."
+        }
+      }
+    },
     "bookTitle": {
       "type": "object",
       "additionalProperties": false,
@@ -653,7 +666,7 @@
                 "minItems": 2,
                 "maxItems": 8,
                 "items": {
-                  "$ref": "#/$defs/bilingual"
+                  "$ref": "#/$defs/matchingPair"
                 }
               }
             }

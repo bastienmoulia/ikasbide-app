@@ -104,6 +104,24 @@ mélangées à droite. L’apprenant touche une expression de chaque côté pour
 toucher un élément déjà relié défait le lien. L’item n’est correct que si toutes les
 paires sont justes ; la correction indique chaque lien erroné et la bonne traduction.
 
+Une paire peut préciser `euSuffix` pour distinguer en gras une terminaison grammaticale
+basque qui n’est pas exprimée dans la traduction française :
+
+```json
+{ "eu": "liburua", "fr": "livre", "euSuffix": "a" }
+```
+
+`eu` reste le mot complet, sans Markdown ni HTML. `euSuffix` doit être non vide,
+correspondre exactement à la fin de `eu` et laisser un radical non vide.
+L’affichage devient liburu**a**, dans l’exercice, sa correction et le défi d’association ;
+la terminaison ne change ni le texte accessible ni la correction des réponses.
+
+L’auteur vérifie chaque paire : ne pas annoter le `a` lexical de `ama`, `aita` ou `anaia`,
+ni ajouter `euSuffix` à `{ "eu": "liburua", "fr": "le livre" }`, où l’article est traduit.
+Ne pas déduire une terminaison de la seule orthographe ; conserver les cas incertains
+sans annotation jusqu’à vérification linguistique. Les anciennes paires sans `euSuffix`
+restent affichées telles quelles.
+
 ### Vocabulaire illustré
 
 Les variantes `image-choice` et `image-write` partagent une illustration et un mot cible.

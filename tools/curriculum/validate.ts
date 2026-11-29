@@ -78,6 +78,20 @@ export function validateCurriculum(
     if ('fr' in record) text(record['fr'], `${path}.fr`);
   }
 
+  function matchingPair(value: unknown, path: string): void {
+    const record = object(value, path, ['eu', 'fr'], ['euSuffix']);
+    if (!record) return;
+    if ('eu' in record) text(record['eu'], `${path}.eu`);
+    if ('fr' in record) text(record['fr'], `${path}.fr`);
+    if ('euSuffix' in record && text(record['euSuffix'], `${path}.euSuffix`)) {
+      const suffix = record['euSuffix'];
+      const eu = record['eu'];
+      if (typeof eu === 'string' && (!eu.endsWith(suffix) || suffix.length >= eu.length)) {
+        fail(`${path}.euSuffix`, 'must be an exact ending of eu and leave a non-empty stem');
+      }
+    }
+  }
+
   function list(value: unknown, path: string, minimum = 1): unknown[] {
     if (!Array.isArray(value)) {
       if (value !== undefined) fail(path, 'must be an array');
@@ -347,7 +361,7 @@ export function validateCurriculum(
               const seen = { eu: new Set<string>(), fr: new Set<string>() };
               pairs.forEach((pair, pairIndex) => {
                 const pairPath = `${itemPath}.pairs[${pairIndex}]`;
-                bilingual(pair, pairPath);
+                matchingPair(pair, pairPath);
                 for (const lang of ['eu', 'fr'] as const) {
                   const value = (pair as JsonObject | null)?.[lang];
                   if (typeof value !== 'string') continue;
