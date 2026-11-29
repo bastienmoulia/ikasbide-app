@@ -27,6 +27,7 @@ import type {
 } from './curriculum.model';
 import type { PracticeFeedback } from './practice-progress';
 import { normalizeAnswer, normalizeVocabularyAnswer } from './answer-normalization.mjs';
+import { MatchingWord } from './matching-word';
 
 export type ExerciseQuestion =
   | {
@@ -205,7 +206,7 @@ export class ExerciseHint {
 
 @Component({
   selector: 'app-activity-player',
-  imports: [ActivityFeedback, BilingualText, ExerciseHint, Icon],
+  imports: [ActivityFeedback, BilingualText, ExerciseHint, Icon, MatchingWord],
   styleUrls: ['./activity-player.css'],
   host: {
     role: 'region',
@@ -452,7 +453,7 @@ export class ExerciseHint {
                 @let right = link === $index;
                 <li [class.answer-error]="!right">
                   <app-icon class="matching-mark" [name]="right ? 'check' : 'close'" />
-                  <span lang="eu">{{ pairs[$index].eu }}</span>
+                  <app-matching-word [word]="pairs[$index]" />
                   <span class="matching-arrow" aria-hidden="true">↔</span>
                   <span lang="fr">
                     @if (right) {
@@ -482,7 +483,7 @@ export class ExerciseHint {
                       @if (links()[$index] !== null) {
                         <span class="matching-badge">{{ $index + 1 }}</span>
                       }
-                      <span lang="eu">{{ pair.eu }}</span>
+                      <app-matching-word [word]="pair" />
                     </button>
                   </li>
                 }
