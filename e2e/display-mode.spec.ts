@@ -90,6 +90,35 @@ async function expectContrast(
   expect(contrastRatio(foregroundColor, backgroundColor)).toBeGreaterThanOrEqual(minimum);
 }
 
+for (const mode of ['light', 'dark'] as const) {
+  test(`vocabulary rush remains readable in ${mode} mode`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/a1/chapter-2/vocabulary-rush');
+    await signInWithGoogle(page);
+    await setDisplayMode(page, mode);
+    await page.locator('header .account-trigger').click();
+    await page.getByRole('button', { name: /Commencer/ }).click();
+    await page.clock.fastForward(3_000);
+
+    const game = page.locator('.rush-game');
+    const board = page.locator('.rush-board');
+    const basque = board.getByRole('button', { name: 'ama', exact: true });
+    const french = board.getByRole('button', { name: 'père', exact: true });
+    await expect(basque).toBeEnabled();
+    await expectContrast(page.locator('.score strong'), game, 4.5);
+    await expectContrast(basque, basque, 4.5);
+    await basque.click();
+    await expectContrast(basque, basque, 4.5);
+    await french.click();
+    await expect(basque).toHaveClass(/wrong/);
+    await expectContrast(basque, basque, 4.5);
+    await page.clock.fastForward(700);
+    await page.clock.fastForward(50_000);
+    await expect(page.locator('.timer')).toHaveClass(/urgent/);
+    await expectContrast(page.locator('.timer strong'), game, 4.5);
+  });
+}
+
 test('system mode follows the initial and changing device preference', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');

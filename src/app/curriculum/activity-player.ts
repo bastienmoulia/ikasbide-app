@@ -230,7 +230,8 @@ export class ExerciseHint {
             <img
               class="vocabulary-image"
               [src]="url"
-              alt="Identifikatzeko irudia / Image à identifier"
+              [alt]="currentQuestion.item.word.fr"
+              lang="fr"
               (error)="imageFailed.emit()"
             />
           }
@@ -253,7 +254,8 @@ export class ExerciseHint {
             <img
               class="vocabulary-image"
               [src]="url"
-              alt="Identifikatzeko irudia / Image à identifier"
+              [alt]="currentQuestion.item.word.fr"
+              lang="fr"
               (error)="imageFailed.emit()"
             />
           }

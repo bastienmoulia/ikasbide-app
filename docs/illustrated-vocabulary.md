@@ -6,6 +6,9 @@ Les noms concrets, faciles à reconnaître sans texte dans l’image, sont trava
 d’abord par QCM (`image-choice`), puis par saisie (`image-write`), dans l’ordre
 du contenu. La forme de dictionnaire est la cible par défaut. Les variantes sont
 explicitement rédigées et validées ; les petites fautes ne sont pas des réussites.
+Le texte alternatif de chaque image est le mot français correspondant : avec un
+lecteur d’écran, l’exercice devient une traduction vers le basque, sans révéler
+la réponse basque.
 Le QCM comporte une bonne réponse et cinq distracteurs basques, éventuellement
 issus d’un autre chapitre. Aucun synonyme ou autre mot décrivant correctement
 l’illustration ne doit être un distracteur.
