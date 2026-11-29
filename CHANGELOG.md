@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/bastienmoulia/ikasbide-app/compare/v0.6.0...v0.7.0) (2026-11-29)
+
+
+### Features
+
+* afficher les questions en français ([#73](https://github.com/bastienmoulia/ikasbide-app/issues/73)) ([adffcf7](https://github.com/bastienmoulia/ikasbide-app/commit/adffcf7b7d125550d14fd3ea6a905a91ec97d5b4))
+* emphasize authored Basque matching suffixes ([#72](https://github.com/bastienmoulia/ikasbide-app/issues/72)) ([cd574ab](https://github.com/bastienmoulia/ikasbide-app/commit/cd574abe3adc7f6d35b7462b0c650eb299434749))
+
 ## [0.6.0](https://github.com/bastienmoulia/ikasbide-app/compare/v0.5.0...v0.6.0) (2026-11-21)
 
 
